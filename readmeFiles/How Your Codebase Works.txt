@@ -1,0 +1,63 @@
+How Your Codebase Works (File by File)
+Call Flow
+
+1. main.py — Entry Point
+The starting gate. All it does is call run_gui() from gui_launcher. You run python main.py and everything begins here.
+
+2. config_gui.py — Configuration GUI
+A dark-themed CustomTkinter window where you set all simulation parameters before launching.
+
+Method	Purpose
+SEIRConfigGUI.__init__()	Builds the full form: population size, initial infected, incubation/infectious durations, simulation duration, transmission severity, disease type dropdown, and 4 scenario radio buttons
+_create_section_label()	Renders styled section headers in the form
+_add_input_field()	Creates a labeled text input for one parameter
+on_start()	Validates all inputs, builds a config dict, launches the simulation in a background thread
+run_gui()	Creates the window and starts the Tkinter event loop
+3. sim_launcher.py — Simulation Launcher Bridge
+A thin bridge — takes the config dict from the GUI and passes it to PygameVisualizer. Only exists to decouple the GUI from Pygame.
+
+Method	Purpose
+run_spatial_simulation(config)	Creates PygameVisualizer(config) and calls .run(), with error handling
+4. sim_window.py — Main Visualization Window
+The big Pygame window you see during simulation: agents moving around, contagion rings, scenario structures (gathering hub, cluster quadrant lines, restricted room grid), the live analytics dashboard on the right, and the end-screen metrics report.
+
+Method	Purpose
+__init__(config)	Sets up the 1380×800 window, creates the simulation engine, graph renderer, stickman animator, scales sprites by population size
+run()	Main 60 FPS game loop — handles events, advances simulation (with 1×/3×/10× speed), renders everything
+_draw_speed_control()	Speed toggle button (top-right)
+_draw_contagion_rings(cx, cy, pulse_t)	4 concentric pulsing red rings around infected agents
+_draw_dashboard(stats)	Right-side panel: day counter, transmission risk bar, SEIR counts, totals, peak, embedded Matplotlib graphs
+_draw_legend_bar()	Bottom color legend strip (S/E/I/R)
+_draw_final_metrics()	End-screen overlay: full report card + Save/Exit buttons
+_save_results()	File dialog to export metrics as JSON/CSV + graph as PNG
+5. seir_engine.py — Simulation Engine (Core Logic)
+The brain. Agent-based SEIR with ML-driven infection probability. Each agent moves in 2D space; contacts are detected via spatial grid; the ML model predicts transmission risk every step.
+
+Class/Method	Purpose
+Agent.__init__()	Creates an agent with position, velocity, SEIR state, timer, and scenario-specific attributes (room bounds, home quadrant, gathering phase, etc.)
+Agent.update_position()	Moves the agent: frozen idle orbit, wait with friction decay, target-based steering, scenario forces, speed limit, boundary clamping
+SpatialGrid	O(n) spatial partitioning — divides space into cells for fast neighbor lookups
+SpatialSEIR.__init__(config)	Loads ML model, places agents per scenario (random / quadrant / peripheral homes / room grid), infects initial seeds
+get_scenario_force(agent)	Returns steering force — Gathering agents cycle between home↔center with staggered timing
+update()	The core tick (1/60 day): moves agents, rebuilds grid, constructs feature vector, queries ML model, evaluates contacts, runs infection trials, advances E→I→R timers, records history
+get_stats()	Returns current S/E/I/R counts, totals, peak, risk
+get_final_metrics()	Comprehensive end-of-sim report: attack rate, R₀, doubling time, risk analytics, cluster breakdown, etc.
+6. stickman_sprites.py — Sprite Animation System
+Procedural articulated stickmen (head, torso, 2-segment arms, 3-segment legs with feet). No image files — everything drawn with pygame.draw. Animation is driven by agent velocity with smooth interpolation and quantized frame caching.
+
+Function/Method	Purpose
+_draw_stickman(surf, color, **joint_angles)	Renders one full stickman given 12 joint angle parameters
+_walk_pose(t)	Returns joint angles for walk cycle at phase t
+_idle_pose(t)	Returns joint angles for idle sway at phase t
+_lerp_pose(a, b, t)	Blends two pose dicts smoothly (float interpolation)
+StickmanAnimator.__init__()	Initializes per-agent state tracking and frame cache
+StickmanAnimator.get_frame(agent, color)	Main API — computes amplitude from speed, smooths with exponential decay, quantizes phase/amplitude for cache lookup, generates blended pose on miss, flips for facing
+_ShowcaseAgent / _RoamingAgent	Preview-only test agents (used when running python stickman_sprites.py directly)
+7. graph_renderer.py — Matplotlib Graph Renderer
+Creates 3 stacked charts (infection curve, full SEIR dynamics, transmission risk trend) using Matplotlib's Agg backend, then converts them to Pygame surfaces for embedding in the dashboard.
+
+Method	Purpose
+__init__(duration, scenario, w, h)	Creates a dark-themed 3-subplot Matplotlib figure with line objects
+update(day, s, e, i, r, risk)	Appends new data, updates all lines, rescales axes
+render_to_surface()	Converts the figure to a Pygame surface
+close()	Cleans up the Matplotlib figure

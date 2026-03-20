@@ -1,0 +1,104 @@
+Simulation Parameters — Explained
+Each parameter directly shapes how the SEIR simulation behaves. Here's what each one does and why it matters:
+
+1. POPULATION_SIZE (self.N)
+What it is: The total number of individual agents in the simulation.
+
+Purpose: Determines the size of the simulated community. Every agent is a discrete entity with its own position, velocity, and health state (S/E/I/R).
+
+Contribution:
+
+Directly affects contact density — more agents in the same space means more proximity interactions and faster spread.
+Influences the ML model's prediction — population size is a feature in the model's input vector: [I, N, incub, infect_dur, severity, day].
+Affects computational load — O(n) per frame with spatial partitioning.
+
+2. INITIAL_INFECTED (config['initial_infected'])
+What it is: The number of agents that start in the Infected (I) state at day 0.
+
+Purpose: Seeds the epidemic. Without at least one initial infected agent, no transmission can occur.
+
+Contribution:
+
+Controls how quickly the epidemic gains momentum. More initial infections → faster early exponential growth.
+The first initial_infected agents in the list are set to state 'I' with timer = 0.
+
+3. INCUBATION_PERIOD (self.incub_period)
+What it is: The number of simulation days an agent spends in the Exposed (E) state before becoming Infectious (I).
+
+Purpose: Models the biological latency period — the time between contracting a pathogen and becoming capable of transmitting it.
+
+Contribution:
+
+Longer incubation → slower epidemic wave; infected agents don't transmit immediately, creating a delay between contact and onward spread.
+Shorter incubation → faster transition to I → quicker secondary infections.
+Used in the state transition check:
+Also fed to the ML model as a feature, allowing the model to adjust transmission probability based on disease characteristics.
+
+4. INFECTIOUS_DURATION (self.infect_duration)
+What it is: The number of simulation days an agent remains in the Infectious (I) state before transitioning to Recovered (R).
+
+Purpose: Models how long an infected individual can transmit the disease to others.
+
+Contribution:
+
+Longer duration → each infected agent has more frames to contact and infect susceptible neighbors → higher total attack rate.
+Shorter duration → agents recover quickly, reducing the infectious pool and dampening the epidemic.
+Governs the I→R transition:
+Also a feature in the ML model's input vector.
+
+5. SIMULATION_DURATION (self.sim_duration)
+What it is: The maximum number of simulation days the model will run.
+
+Purpose: Sets an upper bound on simulation time. The simulation also terminates early if I=0 and E=0 (epidemic burns out).
+
+Contribution:
+
+Ensures the simulation doesn't run indefinitely if the disease becomes endemic or cycles slowly.
+Determines the x-axis range of the epidemic curve.
+Termination logic:
+
+6. DISEASE_TYPE (config['disease_type'])
+What it is: A label (e.g., "COVID-19", "Influenza", "Measles") selected by the user.
+
+Purpose: Primarily used for display and labeling (graph titles, reports). It contextualizes the simulation for the user but does not directly alter math — the actual disease behavior is controlled by the numerical parameters (incubation, duration, severity).
+
+Contribution:
+
+Appears in visualization titles and final metric reports.
+Helps the user interpret results in a real-world epidemiological context.
+
+7. BASE_TRANSMISSION_SEVERITY (self.severity)
+What it is: A float (typically 0.0–1.0) representing the intrinsic transmissibility of the disease.
+
+Purpose: This is the most impactful tuning knob for how aggressively the disease spreads. It is fed directly into the ML model as a feature.
+
+Contribution:
+
+The ML model uses severity alongside current I count, population, and time to predict a context-dependent infection probability — replacing the classical fixed β (beta) parameter.
+At extreme values (≥ 0.95), the code applies a floor to ensure visually noticeable spread:
+Higher severity → ML model outputs higher transmission probability → more S→E transitions per contact.
+
+8. SCENARIO (self.scenario)
+What it is: One of four interaction patterns the user selects before the simulation:
+
+Scenario	Spatial Behavior	Effect on Transmission
+Normal Random Mixing	Agents wander freely across the full space	Uniform contact patterns; baseline R₀
+Central Gathering	Agents gravitate toward a central plaza (70% of targets)	High contact density at center → super-spreader dynamics
+Localized Clusters	Agents confined to 1 of 4 quadrants	Infection burns through one cluster before (potentially never) reaching others → fragmented epidemic curves
+Restricted Movement	Agents locked in small rooms (5×4 grid = 20 rooms)	Very few contacts per agent → dramatically flattened curve; simulates lockdown/quarantine
+Contribution:
+
+Determines agent bounds (room_bounds, home_quadrant) at initialization.
+Alters get_scenario_force() behavior — gathering applies target-steering toward the center; clusters and restricted return zero force (agents wander within bounds).
+Changes the spatial contact structure, which is the primary mechanism through which scenarios produce different epidemic outcomes — even with identical ML model and disease parameters.
+Summary Table
+Parameter	Type	Affects ML Model?	Primary Impact
+POPULATION_SIZE	int	✅ Yes (feature)	Contact density, simulation scale
+INITIAL_INFECTED	int	Indirectly (via I count)	Epidemic seeding speed
+INCUBATION_PERIOD	float (days)	✅ Yes (feature)	Delay between exposure and infectiousness
+INFECTIOUS_DURATION	float (days)	✅ Yes (feature)	Window of transmissibility
+SIMULATION_DURATION	int (days)	❌ No	Runtime cap
+DISEASE_TYPE	string	❌ No	Labeling only
+BASE_TRANSMISSION_SEVERITY	float [0–1]	✅ Yes (feature)	Core transmissibility control
+SCENARIO	string	❌ No (spatial only)	Contact structure and movement constraints
+The ML model receives 6 features per frame: [I, N, incubation, duration, severity, day] and outputs a probability used for stochastic Bernoulli infection trials on every susceptible-infectious contact. This replaces the classical fixed-β approach with a learned, context-aware transmission function.

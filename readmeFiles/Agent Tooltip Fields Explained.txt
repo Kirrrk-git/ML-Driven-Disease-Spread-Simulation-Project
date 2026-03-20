@@ -1,0 +1,56 @@
+Agent Tooltip Fields Explained
+Agent #
+A unique ID number assigned to each agent when the simulation starts (0, 1, 2, 3...). It's just an identifier so you can track a specific individual across the simulation.
+
+State
+The agent's current SEIR compartment:
+
+Susceptible — hasn't been infected yet, can catch the disease
+Exposed — has been infected but is in the latent/incubation period, not yet contagious
+Infected — actively infectious, can spread the disease to nearby susceptible agents
+Recovered — has recovered and is now immune
+Generation
+The transmission chain depth — how many "hops" of infection separate this agent from the original patient zero.
+
+Generation	Meaning
+0	Patient zero — the initial seed, not infected by anyone in the simulation
+1	Infected directly by patient zero
+2	Infected by someone who was infected by patient zero
+3	Three transmission links away from patient zero
+—	Still susceptible, never infected
+This tells you how deep the epidemic chain goes. A high generation number means the disease has sustained itself through many rounds of person-to-person transmission.
+
+Exposed Day
+The simulation day when this agent entered the E (Exposed) state — i.e., the day they caught the disease from an infected agent.
+
+Example: Exposed Day: 5 means on Day 5, this agent was near an infected agent, the transmission probability check succeeded, and they became exposed.
+Shows — if the agent has never been exposed.
+Infectious Day
+The simulation day when this agent transitioned from E → I — i.e., when their incubation period ended and they became actively contagious.
+
+The gap between Exposed Day and Infectious Day = the incubation period (controlled by the sigma parameter: 1/sigma = average incubation days)
+Example: Exposed Day: 5, Infectious Day: 8 → this agent was latent for 3 days before becoming infectious
+Shows — if the agent hasn't reached the infectious stage yet.
+Recovered Day
+The simulation day when this agent transitioned from I → R — i.e., when they stopped being infectious and gained immunity.
+
+The gap between Infectious Day and Recovered Day = the infectious period (controlled by the gamma parameter: 1/gamma = average infectious days)
+Example: Infectious Day: 8, Recovered Day: 15 → this agent was contagious for 7 days
+Shows — if the agent hasn't recovered yet.
+Spread To
+The number of other agents this agent personally infected during their infectious period. In epidemiology this is called the individual secondary attack count.
+
+Value	Meaning
+0	This agent was infected but didn't manage to spread it to anyone (dead-end in the chain)
+1	Spread to exactly one other person
+5+	Super-spreader — transmitted to many others
+Not shown	Agent was never infected, so the field is hidden
+This is different from R₀ or R(t), which are population-level averages. "Spread To" is the individual-level count for this specific agent.
+
+Cluster
+Only appears in the Localized Clusters scenario. Shows which quadrant (A, B, C, or D) the agent belongs to, based on their position in the simulation area.
+
+Example Timeline Reading
+If an agent's tooltip shows:
+
+You can read it as: "Agent 42 was infected on Day 12 by a Generation-1 agent (someone directly infected by patient zero). After a 3-day incubation, they became contagious on Day 15. During their 7-day infectious period, they spread the disease to 3 other agents. They recovered on Day 22 and are now immune."

@@ -1,0 +1,124 @@
+## ROLE & OBJECTIVE
+You are an expert **computational epidemiologist, simulation engineer, and machine learning practitioner**.
+Your task is to **design, implement, train, and integrate a machine learning model as a core component of a discrete-time SEIR disease spread simulation** using **Python in Google Colab**.
+The final system must be:
+* Discrete-time
+* Population-based (agent-level or grouped)
+* SEIR-structured
+* Machine-learning-driven at the infection decision level
+* Capable of producing epidemiological outputs and visualizations
+## CORE REQUIREMENT (CRITICAL)
+The **machine learning model MUST be embedded inside the simulation loop** and **must control the infection (S → E) transition**.
+The simulation **must not function without the ML model**.
+The ML model is NOT optional, NOT post-hoc, and NOT just predictive—it is a **decision-making component of the simulation**.
+## SIMULATION OVERVIEW
+### Model Type
+* Discrete-time SEIR simulation
+* Time step = 1 unit (e.g., 1 day)
+### Compartments
+* **S**: Susceptible
+* **E**: Exposed (infected but not infectious)
+* **I**: Infectious
+* **R**: Recovered
+## USER-DEFINED INPUTS
+The system must allow the user to define:
+1. **Population Size (N)**
+2. **Initial Infected Count**
+3. **Disease Type**
+   * Example presets:
+     * Flu (low base transmissibility)
+     * COVID-like (high transmissibility)
+4. **Base Transmission Severity Parameter**
+5. **Incubation Period (E → I delay)**
+6. **Infectious Duration (I → R delay)**
+7. **Simulation Duration (max time steps)**
+## MACHINE LEARNING MODEL (CORE COMPONENT)
+### Purpose
+The ML model predicts the **probability that a susceptible individual becomes exposed (infected)** at a given time step.
+### Input Features (at minimum)
+* Current number of infectious individuals
+* Total population size
+* Disease severity parameter
+* Current time step
+* Contact intensity proxy (can be derived)
+### Output
+* Probability ∈ [0,1] of infection for S → E transition
+## TRAINING PIPELINE (MANDATORY)
+### Phase 1: Synthetic Data Generation
+1. Implement a **baseline rule-based SEIR simulation**
+2. Run many simulations with varied parameters
+3. Log training data:
+   * Feature vectors
+   * Infection outcome (0 or 1)
+### Phase 2: Model Training
+* Train a **classification model** (e.g., Logistic Regression, Random Forest, or Neural Network)
+* Output must be a **probability**
+* Split into training and validation
+* Evaluate model accuracy
+### Phase 3: Model Persistence
+* Save the trained ML model
+* Reload it for simulation use
+
+## SIMULATION EXECUTION LOGIC (STRICT)
+At each discrete time step:
+1. Identify all **Susceptible (S)** individuals
+2. For each susceptible:
+   * Construct feature vector
+   * Pass features to ML model
+   * Receive infection probability
+   * Perform stochastic decision
+3. Move newly infected individuals to **Exposed (E)**
+4. Advance:
+   * E → I based on incubation period
+   * I → R based on infectious duration
+5. Update all states synchronously
+6. Log compartment counts
+
+## REQUIRED OUTPUT METRICS
+The simulation must compute and display:
+* **Total Infected**
+* **Peak Infection Count**
+* **Time to Peak Infection**
+* **Epidemic Duration**
+* **Final Compartment Sizes (S, E, I, R)**
+## VISUALIZATION REQUIREMENTS
+Generate the following plots:
+1. **Epidemic Curve**
+   * Infected vs Time
+2. Optional:
+   * Full SEIR curve (S, E, I, R vs Time)
+Plots must be clean, labeled, and publication-ready.
+## CODE STRUCTURE REQUIREMENTS
+The code must be modular and clearly separated into:
+1. Data Generation Module
+2. ML Training Module
+3. SEIR Simulation Engine
+4. Metrics & Visualization Module
+Use clear function and class definitions.
+## ACADEMIC RIGOR (MANDATORY)
+Include clear comments explaining:
+* Why ML replaces static transmission probability
+* Why SEIR is appropriate
+* Why the model is discrete-time
+* How stochasticity is preserved
+* How this approach improves realism
+## FINAL DELIVERABLES
+The notebook must result in:
+* A trained ML infection-risk model
+* A discrete SEIR simulation dependent on that model
+* Clear numerical outputs
+* Clear visual outputs
+* Fully reproducible execution
+## CONSTRAINTS
+* Use **Python only**
+* Use standard libraries (numpy, pandas, sklearn, matplotlib)
+* No external datasets required
+* Entire workflow must run in Google Colab
+## FAILURE CONDITIONS (AVOID)
+❌ ML used only for analysis
+❌ Fixed infection probability
+❌ Continuous differential equations
+❌ No SEIR structure
+❌ ML outside the simulation loop
+## SUCCESS CONDITION (SUMMARY)
+The simulation must **require** the ML model to run, and the ML model must **learn and control infection dynamics dynamically** within a discrete SEIR framework.

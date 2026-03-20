@@ -1,0 +1,45 @@
+All Final Report Metrics Explained
+Epidemic Summary
+Metric	Meaning
+Total Infected	Number of agents who caught the disease at any point (all who ever entered E/I/R)
+Secondary Cases	Total Infected minus the initial seeds. The infections caused by the outbreak, not those planted
+Attack Rate	Total Infected ÷ Population. "What fraction of the population got sick?" (95% = almost everyone)
+Never Infected	Agents who stayed Susceptible for the entire simulation
+Reproduction Numbers
+Metric	Meaning
+R₀ (gen-0 agents)	Average number of people each initial seed infected. The "basic reproduction number" — if R₀ > 1 the disease spreads, if < 1 it dies out
+Peak Rt	Highest effective reproduction number on any day. Shows the worst moment of spread
+Final Rt	Rt at simulation end. Should be < 1 when the epidemic is winding down
+Herd Immunity Day	Day when Rt dropped below 1.0 for 3 consecutive days — enough people have recovered that the disease can't sustain itself
+Transmission Analysis
+Metric	Meaning
+Mean Generation Time	Average time (days) between when an infector became infectious and when they infected someone else. Short = fast spread
+Mean Serial Interval	Average time between when an infector was exposed and when their victim was exposed. Similar to generation time but includes incubation
+Incubation (observed)	Average days from exposure (S→E) to becoming infectious (E→I). Should match your incubation period setting
+Chain Depth	Maximum number of "passes" — if patient zero infects A, A infects B, B infects C, that's depth 3. Deeper = longer transmission chains
+Superspreader Analysis
+Metric	Meaning
+Top 20% caused _%	What % of all secondary infections were produced by just the top 20% of infectors. Real-world COVID studies showed ~80% of infections came from ~20% of people (the "80/20 rule")
+Max secondary infections	Single agent who infected the most others. The worst superspreader
+Mean secondary infections	Average infections per infector
+Secondary Attack Rate (SAR)	Secondary infections ÷ unique S-I contact pairs per day. "When a susceptible person was in close proximity to an infected person, how often did they actually catch it?" A SAR of 0.44 means 44% of close contacts resulted in infection. This is a standard epidemiological measure — household SAR for COVID was ~30-40%, for measles ~75-90%
+Peak & Timing
+Metric	Meaning
+Peak Infected	Maximum simultaneous I-state agents (active cases at once)
+Peak Daily Incidence	Most new exposures in a single day (worst day)
+Epidemic Duration	Total simulation days elapsed
+Active Duration	Last day any agent was in I state. If the epidemic dies out on day 25, active = 25 even if sim ran to 50
+Initial Doubling Time	Days for the I count to double from the initial seed count
+Fastest Doubling Time	Shortest doubling time observed at any point. Lower = faster exponential growth
+ML Transmission Risk
+Metric	Meaning
+Average/Max/Min Risk	The per-contact infection probability produced by the ML model + dynamic formula across the simulation. Shows how the transmission environment evolved
+Agent Activity
+Metric	Meaning
+Avg Contacts/Day	Average total proximity events per day (any agent within contact radius of another)
+Peak Contacts	Highest single-day contact count
+Avg Mobility	Mean agent speed — higher in Normal/Gathering, lower in Restricted
+Avg Daily Infections	Secondary cases ÷ active duration. How many new infections per day on average
+Cluster Breakdown (Clusters scenario only)
+Metric	Meaning
+Top-Left/Right/Bot-Left/Right	Unique infections out of total agents in each quadrant. e.g., "49/50 (98%)" means 49 out of 50 agents in that quadrant were infected. Now correctly shows per-agent counts instead of the old inflated daily snapshots

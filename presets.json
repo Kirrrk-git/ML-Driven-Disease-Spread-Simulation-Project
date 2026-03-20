@@ -1,0 +1,92 @@
+{
+  "Flu-like": {
+    "population_size":            "300",
+    "initial_infected":           "5",
+    "incubation_period":          "2.0",
+    "infectious_duration":        "5.0",
+    "simulation_duration":        "60",
+    "base_transmission_severity": "0.40",
+    "disease_type":               "Influenza"
+  },
+  "COVID-like": {
+    "population_size":            "300",
+    "initial_infected":           "5",
+    "incubation_period":          "5.0",
+    "infectious_duration":        "10.0",
+    "simulation_duration":        "120",
+    "base_transmission_severity": "0.60",
+    "disease_type":               "COVID-19"
+  },
+  "Ebola-like": {
+    "population_size":            "200",
+    "initial_infected":           "3",
+    "incubation_period":          "8.0",
+    "infectious_duration":        "14.0",
+    "simulation_duration":        "180",
+    "base_transmission_severity": "0.80",
+    "disease_type":               "Ebola"
+  },
+  "Measles-like": {
+    "population_size":            "400",
+    "initial_infected":           "3",
+    "incubation_period":          "10.0",
+    "infectious_duration":        "8.0",
+    "simulation_duration":        "90",
+    "base_transmission_severity": "0.90",
+    "disease_type":               "Measles"
+  },
+  "SARS-like": {
+    "population_size":            "250",
+    "initial_infected":           "4",
+    "incubation_period":          "6.0",
+    "infectious_duration":        "12.0",
+    "simulation_duration":        "150",
+    "base_transmission_severity": "0.65",
+    "disease_type":               "SARS-CoV"
+  },
+  "MERS-like": {
+    "population_size":            "150",
+    "initial_infected":           "3",
+    "incubation_period":          "7.0",
+    "infectious_duration":        "11.0",
+    "simulation_duration":        "120",
+    "base_transmission_severity": "0.55",
+    "disease_type":               "MERS-CoV"
+  },
+  "Chickenpox-like": {
+    "population_size":            "350",
+    "initial_infected":           "5",
+    "incubation_period":          "14.0",
+    "infectious_duration":        "7.0",
+    "simulation_duration":        "80",
+    "base_transmission_severity": "0.75",
+    "disease_type":               "Varicella"
+  },
+  "Common Cold-like": {
+    "population_size":            "200",
+    "initial_infected":           "5",
+    "incubation_period":          "2.0",
+    "infectious_duration":        "4.0",
+    "simulation_duration":        "45",
+    "base_transmission_severity": "0.30",
+    "disease_type":               "Rhinovirus"
+  },
+  "Plague-like": {
+    "population_size":            "200",
+    "initial_infected":           "2",
+    "incubation_period":          "4.0",
+    "infectious_duration":        "6.0",
+    "simulation_duration":        "90",
+    "base_transmission_severity": "0.85",
+    "disease_type":               "Bubonic Plague"
+  },
+  "Smallpox-like": {
+    "population_size":            "300",
+    "initial_infected":           "2",
+    "incubation_period":          "12.0",
+    "infectious_duration":        "14.0",
+    "simulation_duration":        "200",
+    "base_transmission_severity": "0.70",
+    "disease_type":               "Smallpox (Variola)"
+  }
+}
